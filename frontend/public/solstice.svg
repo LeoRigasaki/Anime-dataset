@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -32 64 64">
+  <title>AnimeSchedule · Four seasons</title>
+  <style>
+    @media(prefers-reduced-motion:no-preference) {
+      g { animation: unfold .95s cubic-bezier(.2,.8,.25,1) both }
+      @keyframes unfold {from{transform:rotate(-70deg) scale(.6);opacity:.25}to{transform:rotate(0) scale(1);opacity:1}}
+    }
+  </style>
+  <defs>
+    <path id="fold" d="M-5-6Q-14-15-3-25L6-31Q4-24 7-17Q9-12 4-6Q1-13 1-19Q-3-15-5-6"/>
+  </defs>
+  <g>
+    <use href="#fold" fill="#61dbbf"/>
+    <use href="#fold" transform="rotate(90)" fill="#21b69c"/>
+    <use href="#fold" transform="rotate(180)" fill="#139980"/>
+    <use href="#fold" transform="rotate(270)" fill="#48c4b4"/>
+  </g>
+  <circle r="4.5" fill="#f5bc67"/>
+</svg>

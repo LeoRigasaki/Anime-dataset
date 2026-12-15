@@ -17,6 +17,7 @@ const jakarta = Plus_Jakarta_Sans({
 })
 
 export const metadata: Metadata = {
+  icons: { icon: '/solstice.svg' },
   title: 'AnimeSchedule - Seasonal Anime Tracker',
   description: 'Track anime schedules and browse the latest seasonal catalog from the active dataset window.',
   keywords: ['anime', 'schedule', 'tracker', 'anilist', 'episodes', 'recommendations'],
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#101014',
+  themeColor: '#101923',
 }
 
 export default function RootLayout({

@@ -1,4 +1,5 @@
 """FastAPI backend for anime catalog and schedule data."""
+import logging
 import os
 import sys
 import time
@@ -15,6 +16,7 @@ from pydantic import BaseModel
 # Simple in-memory cache for API responses
 _api_cache: dict[str, tuple[float, dict]] = {}
 _API_CACHE_TTL = 120
+logger = logging.getLogger(__name__)
 
 # Add parent to path for imports
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -154,8 +156,9 @@ async def get_seasonal(season: Optional[str] = None, year: Optional[int] = None)
             content=result,
             headers={"X-Cache": "MISS", "Cache-Control": "max-age=120"}
         )
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc))
+    except Exception:
+        logger.exception("Seasonal catalog failed")
+        raise HTTPException(status_code=500, detail="Unable to load seasonal anime") from None
 
 
 @app.get("/anime/schedule/weekly")
@@ -178,8 +181,8 @@ async def get_weekly(weeks_offset: int = 0):
             content=schedule_data,
             headers={"X-Cache": "MISS", "Cache-Control": "max-age=120"}
         )
-    except Exception as exc:
-        print(f"Error fetching weekly schedule: {exc}")
+    except Exception:
+        logger.exception("Weekly schedule failed")
         return JSONResponse(
             content={
                 "week_start": "",
@@ -188,7 +191,7 @@ async def get_weekly(weeks_offset: int = 0):
                 "total_schedules": 0,
                 "schedule": {},
                 "days_with_anime": [],
-                "error": str(exc)
+                "error": "Unable to load weekly schedule"
             },
             status_code=200,
             headers={"X-Cache": "ERROR"}
@@ -200,8 +203,9 @@ async def search_anime_endpoint(query: str):
     """Search for a specific anime."""
     try:
         return search_anime(query)
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc))
+    except Exception:
+        logger.exception("Anime search failed")
+        raise HTTPException(status_code=500, detail="Unable to search anime") from None
 
 
 @app.get("/")
