@@ -20,7 +20,7 @@ import {
   CalendarRange,
 } from 'lucide-react'
 import { Landscape } from './chart/scenes'
-import { Facets,matches } from './chart/facets'
+import { Facets, matches } from './chart/facets'
 import { Results } from './chart/results'
 import { Details } from './chart/cards'
 import { buildIndex, keyOf, seasons, seasonOf, Show, Snapshot } from './chart/model'
@@ -31,7 +31,7 @@ import './chart/chart.css'
 type Tab = 'Browse' | 'Schedule'
 function readPlan(): Plan {
   const params = new URLSearchParams(location.search)
-  const raw = params.get('date') || (params.get('month') ? params.get('month')+'-01':'')
+  const raw = params.get('date') || (params.get('month') ? params.get('month') + '-01' : '')
   const d = parseISO(raw)
   const day =
     /^\d{4}-\d{2}-\d{2}$/.test(raw) &&
@@ -80,9 +80,9 @@ export default function AnimeSchedule() {
   const [tab, setTab] = useState<Tab>('Browse')
   const [season, setSeason] = useState('')
   const [year, setYear] = useState(0)
-  const [wide,setWide]=useState(false)
-  const archive=tab==='Browse' && year>0&&year<FEATURED_START_YEAR?year:0
-  const [loaded,setLoaded]=useState<number>()
+  const [wide, setWide] = useState(false)
+  const archive = tab === 'Browse' && year > 0 && year < FEATURED_START_YEAR ? year : 0
+  const [loaded, setLoaded] = useState<number>()
   const [search, setSearch] = useState('')
   const [filters, setFilters] = useState(initialFilters)
   const [sort, setSort] = useState('Popularity')
@@ -117,9 +117,9 @@ export default function AnimeSchedule() {
       setPlan(readPlan())
       setTab(params.get('view') === 'schedule' ? 'Schedule' : 'Browse')
       setSearch(params.get('q') || '')
-      setWide(params.get('scope')==='year')
-      const y=Number(params.get('year'))
-      setYear(Number.isInteger(y)&&y>=1970&&y<=date.getFullYear()?y:date.getFullYear())
+      setWide(params.get('scope') === 'year')
+      const y = Number(params.get('year'))
+      setYear(Number.isInteger(y) && y >= 1970 && y <= date.getFullYear() ? y : date.getFullYear())
       setFilters({ ...initialFilters, genre: Array.from(new Set(params.getAll('genre'))).join('|') })
       const selectedSeason = params.get('season')
       setSeason(selectedSeason && seasons.includes(selectedSeason) ? selectedSeason : seasonOf(date))
@@ -141,15 +141,15 @@ export default function AnimeSchedule() {
       params.set('mode', plan.mode)
       params.set('filter', plan.filter.toLowerCase())
     }
-    if(tab==='Browse'&&year!==new Date().getFullYear())params.set('year',String(year))
-    if(tab==='Browse'&&wide)params.set('scope','year')
+    if (tab === 'Browse' && year !== new Date().getFullYear()) params.set('year', String(year))
+    if (tab === 'Browse' && wide) params.set('scope', 'year')
     if (search) params.set('q', search)
     if (tab === 'Browse' && filters.genre) filters.genre.split('|').forEach((g) => params.append('genre', g))
     if (tab === 'Browse' && season !== seasonOf(new Date())) params.set('season', season)
     history.replaceState(null, '', location.pathname + (params.size ? '?' + params : ''))
-  }, [plan, tab, search, filters.genre, season,year,wide])
+  }, [plan, tab, search, filters.genre, season, year, wide])
   useEffect(() => {
-    if(!year)return
+    if (!year) return
     setFailed(false)
     const ctrl = new AbortController()
     let busy = false
@@ -157,11 +157,15 @@ export default function AnimeSchedule() {
       if (busy) return
       busy = true
       try {
-        const res = await fetch('/api/catalog'+(archive?'?year='+archive:''), { cache: 'no-store', signal: ctrl.signal })
+        const res = await fetch('/api/catalog' + (archive ? '?year=' + archive : ''), {
+          cache: 'no-store',
+          signal: ctrl.signal,
+        })
         if (!res.ok) throw Error()
         const snapshot = await res.json()
         if (!ctrl.signal.aborted) {
-          setData(snapshot);setLoaded(archive)
+          setData(snapshot)
+          setLoaded(archive)
           setFailed(false)
           setNow(Date.now())
         }
@@ -179,12 +183,13 @@ export default function AnimeSchedule() {
       clearInterval(timer)
       window.removeEventListener('focus', load)
     }
-  }, [retry,archive,!!year])
+  }, [retry, archive, !!year])
   const index = useMemo(() => data && buildIndex(data, now), [data, now])
   const query = search.trim().toLowerCase()
   const today = keyOf(now)
   function switchTab(t: Tab) {
-    setTab(t);setWide(false)
+    setTab(t)
+    setWide(false)
     setSearch('')
     setLimit(24)
     setFilters(initialFilters)
@@ -194,7 +199,7 @@ export default function AnimeSchedule() {
     setLimit(24)
   }
   const shows = index?.shows || []
-  const terms=filters.genre?filters.genre.split('|'):[]
+  const terms = filters.genre ? filters.genre.split('|') : []
   const globalSearch = wide || !!filters.release
   const scope = shows.filter(
     (s) =>
@@ -205,7 +210,7 @@ export default function AnimeSchedule() {
   const results = scope
     .filter((s) => {
       if (
-        !matches(s,terms) ||
+        !matches(s, terms) ||
         (filters.status && s.status !== filters.status) ||
         (filters.format && s.type !== filters.format)
       )
@@ -231,8 +236,13 @@ export default function AnimeSchedule() {
       if (sort === 'Newest') return (b.start || '').localeCompare(a.start || '')
       return (b.popularity || 0) - (a.popularity || 0) || a.anime_id - b.anime_id
     })
-  const updated = data?.updated ? format(parseISO(data.updated), 'MMM d · h:mm a') : ''
-  const years=Array.from({length:new Date(now).getFullYear()-1969},(_,i)=>new Date(now).getFullYear()-i)
+  const updated = data?.updated
+    ? format(parseISO(data.updated), archive ? 'MMM d, yyyy' : 'MMM d · h:mm a')
+    : ''
+  const years = Array.from(
+    { length: new Date(now).getFullYear() - 1969 },
+    (_, i) => new Date(now).getFullYear() - i,
+  )
   return (
     <div className={'chart ' + (dark ? 'night' : '')}>
       <header>
@@ -285,11 +295,11 @@ export default function AnimeSchedule() {
       <main className="frame">
         {failed && (
           <p role="alert" className="empty">
-            {data&&archive===loaded ? 'Showing the previous update.' : 'Unable to load the dataset.'}{' '}
+            {data && archive === loaded ? 'Showing the previous update.' : 'Unable to load the dataset.'}{' '}
             <button onClick={() => setRetry((n) => n + 1)}>Retry</button>
           </p>
         )}
-        {!data || !index || !plan || loaded!==archive ? (
+        {!data || !index || !plan || loaded !== archive ? (
           !failed && (
             <p className="empty" role="status">
               Loading the chart…
@@ -309,7 +319,7 @@ export default function AnimeSchedule() {
           <>
             {globalSearch ? (
               <div className="planHeader">
-                <h1>{filters.release||'All seasons · '+year}</h1>
+                <h1>{filters.release || 'All seasons · ' + year}</h1>
                 <button className="reset" onClick={() => switchTab('Browse')}>
                   Back to seasonal chart
                 </button>
@@ -319,10 +329,27 @@ export default function AnimeSchedule() {
                 <Landscape key={season} season={season} />
                 <div className="intro">
                   <div className="kicker">
-                    <CalendarRange size={16} /> {archive?"Seasonal archive":"Seasonal chart"}
+                    <CalendarRange size={16} /> {archive ? 'Seasonal archive' : 'Seasonal chart'}
                   </div>
                   <h1>
-                    {season} <label className="archiveYear">{year}<ChevronDown/><select aria-label="Season year" value={year} onChange={e=>{setYear(+e.target.value);setLimit(24);setFilters(initialFilters)}}>{years.map(y=><option key={y}>{y}</option>)}</select></label>
+                    {season}{' '}
+                    <label className="archiveYear">
+                      {year}
+                      <ChevronDown />
+                      <select
+                        aria-label="Season year"
+                        value={year}
+                        onChange={(e) => {
+                          setYear(+e.target.value)
+                          setLimit(24)
+                          setFilters(initialFilters)
+                        }}
+                      >
+                        {years.map((y) => (
+                          <option key={y}>{y}</option>
+                        ))}
+                      </select>
+                    </label>
                   </h1>
                   <div className="seasonTabs">
                     {seasons.map((s, i) => {
@@ -341,16 +368,29 @@ export default function AnimeSchedule() {
                         </button>
                       )
                     })}
-
                   </div>
                 </div>
               </section>
             )}
 
-            {query&&!filters.release&&<div className="scopeChoice"><button aria-pressed={!wide} onClick={()=>setWide(false)}>{season} {year}</button><button aria-pressed={wide} onClick={()=>setWide(true)}>All seasons · {year}</button></div>}
+            {query && !filters.release && (
+              <div className="scopeChoice">
+                <button aria-pressed={!wide} onClick={() => setWide(false)}>
+                  {season} {year}
+                </button>
+                <button aria-pressed={wide} onClick={() => setWide(true)}>
+                  All seasons · {year}
+                </button>
+              </div>
+            )}
             <div className="toolbar">
               <div className="fields">
-                <Facets shows={shows} menu={genreMenu} terms={terms} change={t=>filter('genre',t.join('|'))}/>
+                <Facets
+                  shows={shows}
+                  menu={genreMenu}
+                  terms={terms}
+                  change={(t) => filter('genre', t.join('|'))}
+                />
                 <Pick
                   label="Format"
                   value={filters.format}
@@ -363,12 +403,14 @@ export default function AnimeSchedule() {
                   options={['Airing', 'Finished', 'Not yet aired', 'Scheduled']}
                   onChange={(v) => filter('status', v)}
                 />
-                {!archive&&<Pick
-                  label="Release"
-                  value={filters.release}
-                  options={['Airing today', 'New releases', 'Ending today', 'Ending soon']}
-                  onChange={(v) => filter('release', v)}
-                />}
+                {!archive && (
+                  <Pick
+                    label="Release"
+                    value={filters.release}
+                    options={['Airing today', 'New releases', 'Ending today', 'Ending soon']}
+                    onChange={(v) => filter('release', v)}
+                  />
+                )}
                 {Object.values(filters).some(Boolean) && (
                   <button className="reset" onClick={() => setFilters(initialFilters)}>
                     <X size={14} />
@@ -408,7 +450,8 @@ export default function AnimeSchedule() {
                       )
                     }
                   >
-                    {g.startsWith('-')?'Exclude ':'Include '}{g.replace(/^-?(tag:)?/,'')}
+                    {g.startsWith('-') ? 'Exclude ' : 'Include '}
+                    {g.replace(/^-?(tag:)?/, '')}
                     <X size={12} />
                   </button>
                 ))}
@@ -424,13 +467,21 @@ export default function AnimeSchedule() {
                     : ''}
               </strong>
               <button title="Refresh dataset" onClick={() => setRetry((n) => n + 1)}>
-                <RefreshCw size={13} /> {archive?'Collected':'Updated'} {updated||'—'}
+                <RefreshCw size={13} /> {archive ? 'Collected' : 'Updated'} {updated || '—'}
               </button>
             </div>
             {!results.length ? (
-              <p className="empty">No matching titles. Try another season or clear the filters.</p>
+              <p className="empty">
+                {archive && !query && !Object.values(filters).some(Boolean)
+                  ? 'No archive entries for ' +
+                    season +
+                    ' ' +
+                    year +
+                    '. Historical coverage varies by season.'
+                  : 'No matching titles. Try another season or clear the filters.'}
+              </p>
             ) : (
-              <Results shows={results.slice(0,limit)} list={list} onOpen={setDetail}/>
+              <Results shows={results.slice(0, limit)} list={list} onOpen={setDetail} />
             )}
             {results.length > limit && (
               <button className="more" onClick={() => setLimit((n) => n + 24)}>

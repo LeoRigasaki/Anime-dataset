@@ -1,4 +1,4 @@
-import {useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import * as Drawer from '@radix-ui/react-dialog'
 import {
   format,
@@ -11,7 +11,7 @@ import {
   addMonths,
 } from 'date-fns'
 import { ChevronLeft, ChevronRight, Link2, CalendarDays, List, Flag, Sparkles, X } from 'lucide-react'
-import {Results} from './results'
+import { Results } from './results'
 import { EpisodeRow } from './cards'
 import { MonthPicker } from './month-picker'
 import { Episode, Show, keyOf } from './model'
@@ -69,9 +69,11 @@ export function Schedule({
     media.addEventListener('change', resize)
     return () => media.removeEventListener('change', resize)
   }, [])
-  const [limit,setLimit]=useState(12)
-  const touch=useRef<{x:number,y:number}>()
-  const matches=Array.from(new Set(agenda.flatMap(k=>grouped.get(k)!.map(e=>e.id)))).map(id=>lookup.get(id)!)
+  const [limit, setLimit] = useState(12)
+  const touch = useRef<{ x: number; y: number }>()
+  const matches = Array.from(new Set(agenda.flatMap((k) => grouped.get(k)!.map((e) => e.id)))).map(
+    (id) => lookup.get(id)!,
+  )
   const go = (day: string) => change({ ...plan, day })
   function pickDate(day: string) {
     change({ day, filter, mode: 'calendar' })
@@ -97,21 +99,27 @@ export function Schedule({
     const render = (e: Episode) => (
       <EpisodeRow key={e.id + '-' + e.number} event={e} show={lookup.get(e.id)!} onOpen={onOpen} />
     )
-    const keys=Array.from(grouped.keys())
+    const keys = Array.from(grouped.keys())
     const previous = keys.filter((d) => d < k).pop(),
       next = keys.find((d) => d > k)
     return (
-      <section key={k} className="dayRows"
-       onTouchStart={ev=>{const p=ev.touches[0];touch.current=ev.touches.length===1?{x:p.clientX,y:p.clientY}:undefined}}
-       onTouchEnd={ev=>{
-         if(!touch.current||mode!=='calendar'||!small)return
-         const dx=ev.changedTouches[0].clientX-touch.current.x
-         const dy=ev.changedTouches[0].clientY-touch.current.y
-         touch.current=undefined
-         if(Math.abs(dx)<56||Math.abs(dx)<Math.abs(dy)*1.6)return
-         const match=dx<0?next:previous
-         if(match)go(match)
-       }}>
+      <section
+        key={k}
+        className="dayRows"
+        onTouchStart={(ev) => {
+          const p = ev.touches[0]
+          touch.current = ev.touches.length === 1 ? { x: p.clientX, y: p.clientY } : undefined
+        }}
+        onTouchEnd={(ev) => {
+          if (!touch.current || mode !== 'calendar' || !small) return
+          const dx = ev.changedTouches[0].clientX - touch.current.x
+          const dy = ev.changedTouches[0].clientY - touch.current.y
+          touch.current = undefined
+          if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6) return
+          const match = dx < 0 ? next : previous
+          if (match) go(match)
+        }}
+      >
         <div className="dayHead">
           <h2>
             {k === today ? 'Today · ' : ''}
@@ -169,7 +177,7 @@ export function Schedule({
       <div className="planHeader">
         <div>
           <h1>Schedule</h1>
-          <p>{Intl.DateTimeFormat().resolvedOptions().timeZone} · Published times only</p>
+          <p>{Intl.DateTimeFormat().resolvedOptions().timeZone} · Airing now is estimated from runtime</p>
         </div>
         <div className="controls monthControls">
           <button
@@ -224,29 +232,53 @@ export function Schedule({
             </button>
           ))}
         </div>
-        {!query&&<div className="controls">
-          <button aria-pressed={mode === 'calendar'} onClick={() => change({ ...plan, mode: 'calendar' })}>
-            <CalendarDays />
-            Calendar
-          </button>
-          <button aria-pressed={mode === 'agenda'} onClick={() => change({ ...plan, mode: 'agenda' })}>
-            <List />
-            Agenda
-          </button>
-        </div>}
+        {!query && (
+          <div className="controls">
+            <button aria-pressed={mode === 'calendar'} onClick={() => change({ ...plan, mode: 'calendar' })}>
+              <CalendarDays />
+              Calendar
+            </button>
+            <button aria-pressed={mode === 'agenda'} onClick={() => change({ ...plan, mode: 'agenda' })}>
+              <List />
+              Agenda
+            </button>
+          </div>
+        )}
       </div>
       {month > today.slice(0, 7) && (
         <p className="hint">More episodes appear as AniList publishes airing dates.</p>
       )}
-      {query?<section><h2 className="matchTitle" aria-live="polite">{matches.length} anime · {format(date,'MMMM yyyy')}</h2>
-       {!matches.length?<p className="empty">No matches this month. Try another month or clear the filter.</p>:<Results shows={matches.slice(0,limit)} onOpen={onOpen}/>}
-       {matches.length>limit&&<button className="more" onClick={()=>setLimit(limit+12)}>Load more</button>}</section>:mode === 'agenda' ? (
+      {query ? (
+        <section>
+          <h2 className="matchTitle" aria-live="polite">
+            {matches.length} anime · {format(date, 'MMMM yyyy')}
+          </h2>
+          {!matches.length ? (
+            <p className="empty">No matches this month. Try another month or clear the filter.</p>
+          ) : (
+            <Results shows={matches.slice(0, limit)} onOpen={onOpen} />
+          )}
+          {matches.length > limit && (
+            <button className="more" onClick={() => setLimit(limit + 12)}>
+              Load more
+            </button>
+          )}
+        </section>
+      ) : mode === 'agenda' ? (
         <div className="agenda">
           {agenda.length ? agenda.map(rows) : <p className="empty">No matching dates for this month.</p>}
         </div>
       ) : (
         <div className="planner">
-          <div className="monthGrid" style={{'--col':date.getDay(),'--row':Math.floor(days.findIndex(d=>keyOf(d)===day)/7)} as React.CSSProperties}>
+          <div
+            className="monthGrid"
+            style={
+              {
+                '--col': date.getDay(),
+                '--row': Math.floor(days.findIndex((d) => keyOf(d) === day) / 7),
+              } as React.CSSProperties
+            }
+          >
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((w) => (
               <b key={w}>{w}</b>
             ))}
@@ -288,7 +320,7 @@ export function Schedule({
                 </button>
               )
             })}
-            <div className="dayHighlight" aria-hidden="true"/>
+            <div className="dayHighlight" aria-hidden="true" />
             <footer>
               <span className="starting">
                 <Sparkles /> Premiere

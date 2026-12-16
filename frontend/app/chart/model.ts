@@ -4,14 +4,14 @@ export interface Title {
   anime_id: number
   title: string
   english_title?: string
-  japanese_title?:string
-  synonyms?:string[]
-  tags?:string[]
-  trailer_site?:string
-  trailer_id?:string
-  duration?:number
-  collected_at?:string
-  mal_id?:number
+  japanese_title?: string
+  synonyms?: string[]
+  tags?: string[]
+  trailer_site?: string
+  trailer_id?: string
+  duration?: number
+  collected_at?: string
+  mal_id?: number
   season?: string
   season_year?: number
   status?: string
@@ -28,7 +28,7 @@ export interface Title {
   scheduleOnly?: boolean
 }
 export interface Snapshot {
-  updated: string|null
+  updated: string | null
   titles: Title[]
   times: [number, number, number, number | null][]
 }
@@ -39,13 +39,17 @@ export type Episode = {
   day: string
   premiere: boolean
   finale: boolean
-  phase:'Aired'|'Upcoming'|'Airing now'|'Just aired'
+  phase: 'Aired' | 'Upcoming' | 'Airing now' | 'Just aired'
 }
-export function countdown(at:number,now:number){
- const minutes=Math.ceil((at-now)/60000)
- if(minutes<=0)return 'now'
- const hours=Math.floor(minutes/60)
- return hours>=24?Math.floor(hours/24)+'d '+hours%24+'h':hours?hours+'h '+minutes%60+'m':minutes+'m'
+export function countdown(at: number, now: number) {
+  const minutes = Math.ceil((at - now) / 60000)
+  if (minutes <= 0) return 'now'
+  const hours = Math.floor(minutes / 60)
+  return hours >= 24
+    ? Math.floor(hours / 24) + 'd ' + (hours % 24) + 'h'
+    : hours
+      ? hours + 'h ' + (minutes % 60) + 'm'
+      : minutes + 'm'
 }
 export const keyOf = (d: Date | number) => format(d, 'yyyy-MM-dd')
 export const seasons = ['Winter', 'Spring', 'Summer', 'Fall']
@@ -56,15 +60,22 @@ export function buildIndex(data: Snapshot, now: number) {
   const byTitle = new Map<number, Episode[]>()
   const events: Episode[] = []
   for (const [id, number, at, total] of [...data.times].sort((a, b) => a[2] - b[2])) {
-    const duration=titles.get(id)?.duration
-    const event:Episode = {
+    const duration = titles.get(id)?.duration
+    const event: Episode = {
       id,
       number,
       at,
       day: keyOf(at),
       premiere: number === 1,
       finale: number === (total || titles.get(id)?.episodes),
-      phase: at>now?'Upcoming':duration&&now<at+duration*60000?'Airing now':!duration&&now<at+60000?'Just aired':'Aired',
+      phase:
+        at > now
+          ? 'Upcoming'
+          : duration && now < at + duration * 60000
+            ? 'Airing now'
+            : !duration && now < at + 60000
+              ? 'Just aired'
+              : 'Aired',
     }
     events.push(event)
     if (!byTitle.has(id)) byTitle.set(id, [])
@@ -80,9 +91,10 @@ export function buildIndex(data: Snapshot, now: number) {
     const recent = episodes.filter((e) => e.at <= now).pop()
     const start = first?.day || t.start_date
     const end = last?.day || t.end_date
-    const live=episodes.find(e=>e.phase==='Airing now')
-    const status =
-      live?'Airing':last && last.at <= now
+    const live = episodes.find((e) => e.phase === 'Airing now')
+    const status = live
+      ? 'Airing'
+      : last && last.at <= now
         ? 'Finished'
         : first && first.at > now
           ? 'Not yet aired'
@@ -98,7 +110,8 @@ export function buildIndex(data: Snapshot, now: number) {
     const title = t.english_title || t.title
     const isNew = !!start && start >= weekStart && start <= today && status !== 'Not yet aired'
     const featured =
-      live||episodes.find((e) => e.day === today && (e.premiere || e.finale)) ||
+      live ||
+      episodes.find((e) => e.day === today && (e.premiere || e.finale)) ||
       (next?.day === today ? next : recent?.day === today ? recent : next || recent)
     const label =
       featured && (featured.day === today || featured === next || featured.finale)
@@ -126,7 +139,9 @@ export function buildIndex(data: Snapshot, now: number) {
       recent,
       featured,
       label,
-      search: [title, t.title,t.japanese_title,...(t.synonyms||[]), ...(t.main_studios || [])].join(' ').toLowerCase(),
+      search: [title, t.title, t.japanese_title, ...(t.synonyms || []), ...(t.main_studios || [])]
+        .join(' ')
+        .toLowerCase(),
     }
   })
   return { shows, events, lookup: new Map(shows.map((t) => [t.anime_id, t])) }

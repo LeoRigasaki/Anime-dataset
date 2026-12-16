@@ -188,8 +188,8 @@
   .drift {
     animation: drift 2.35s ease-out both;
   }
-  .dayDrawer {
-    animation: enterDay 0.25s ease-out both;
+  .panorama {
+    transition: background-color 0.5s ease;
   }
 }
 @keyframes lightUp {
@@ -643,40 +643,170 @@
   background: var(--soft);
 }
 .dayHighlight {
-  position:absolute;grid-column:1/2;grid-row:2/3;inset:0;
-  border:2px solid var(--accent);border-radius:9px;pointer-events:none;
-  transform:translate(calc(var(--col)*(100% + var(--gap))),calc(var(--row)*(100% + var(--gap))));
+  position: absolute;
+  grid-column: 1/2;
+  grid-row: 2/3;
+  inset: 0;
+  border: 2px solid var(--accent);
+  border-radius: 9px;
+  pointer-events: none;
+  transform: translate(calc(var(--col) * (100% + var(--gap))), calc(var(--row) * (100% + var(--gap))));
 }
-.monthGrid{--gap:5px}
-.chart .monthGrid button{height:84px}
-.chart .archiveYear{display:inline-flex;align-items:center;position:relative;gap:6px}
-.archiveYear select{position:absolute;inset:0;width:100%;opacity:0}
-.archiveYear:focus-within{outline:2px solid currentColor}
-.chart .archiveYear svg{width:.52em;height:.52em}
-.scopeChoice,.exports>div{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.scopeChoice button,.exports a,.exports button,.trailer button{padding:8px 12px;border-radius:8px;background:var(--paper,#203441);color:var(--ink,#dce6ef);font-weight:600}
-.scopeChoice button[aria-pressed=true]{background:var(--soft);color:var(--accent)}
-.chart .matchTitle{margin:20px 0}
-.episodeRow time{text-align:right}
-.chart .episodeRow time small{display:block;margin-top:4px;font-size:11px}
-.episodeRow[data-phase="Aired"] img{filter:saturate(.4);opacity:.7}
-.episodeRow[data-phase="Aired"] h3{color:var(--dim)}
-.episodeRow[data-phase="Upcoming"] time small,.countdown,.chart .broadcast,.chartDetail .broadcast{color:var(--accent,#73e3c4);font-weight:700}
-.broadcast:before{content:'';display:inline-block;background:currentColor;width:7px;height:7px;border-radius:50%;margin-right:4px}
-.exports{border:1px solid #ffffff29;padding:12px;border-radius:10px;display:grid;gap:10px;min-width:0}
-.exports select,.exports input{width:100%;min-width:0;padding:8px;border-radius:8px;background:#111b25;color:white;color-scheme:dark}
-.exports>div{margin:0}
-.exports small,.detailTags{color:#b6c4ce}
-.exports a,.exports button,.trailer button{color:#73e3c4;font-size:13px}
-.trailer iframe{margin-top:12px;aspect-ratio:16/9;width:100%;border-radius:10px}
-.chartDetail{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
-@media (prefers-reduced-motion:no-preference){
- .dayHighlight{transition:transform .25s cubic-bezier(.2,.75,.25,1)}
- .chart .dayRows .broadcast:before,.chart .showCard .broadcast:before{animation:signal 1.2s ease-out}
- .chart.dayDrawer{animation:enterDay .38s cubic-bezier(.2,.87,.3,1.06) both}
- .planner aside .dayRows{animation:settle .32s cubic-bezier(.2,.86,.28,1.14)}
- @keyframes signal{0%{box-shadow:0 0 0 0 currentColor}100%{box-shadow:0 0 0 9px transparent}}
- @keyframes settle{from{opacity:0;translate:0 12px}}
+.monthGrid {
+  --gap: 5px;
+}
+.chart .monthGrid button {
+  height: 84px;
+}
+.chart .episodeRow time small.broadcast {
+  color: var(--accent);
+}
+.detailActions {
+  flex-wrap: wrap;
+}
+.chart .archiveYear {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  gap: 6px;
+}
+.archiveYear select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+}
+.archiveYear:focus-within {
+  outline: 2px solid currentColor;
+}
+.chart .archiveYear svg {
+  width: 0.52em;
+  height: 0.52em;
+}
+.scopeChoice,
+.exports > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.scopeChoice button,
+.exports a,
+.exports button,
+.trailer button {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--paper, #203441);
+  color: var(--ink, #dce6ef);
+  font-weight: 600;
+}
+.scopeChoice button[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.chart .matchTitle {
+  margin: 20px 0;
+}
+.episodeRow time {
+  text-align: right;
+}
+.chart .episodeRow time small {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+}
+.episodeRow[data-phase='Aired'] img {
+  filter: saturate(0.4);
+  opacity: 0.7;
+}
+.episodeRow[data-phase='Aired'] h3 {
+  color: var(--dim);
+}
+.episodeRow[data-phase='Upcoming'] time small,
+.countdown,
+.chart .broadcast,
+.chartDetail .broadcast {
+  color: var(--accent, #73e3c4);
+  font-weight: 700;
+}
+.broadcast:before {
+  content: '';
+  display: inline-block;
+  background: currentColor;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+.exports {
+  border: 1px solid #ffffff29;
+  padding: 12px;
+  border-radius: 10px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.exports select,
+.exports input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  border-radius: 8px;
+  background: #111b25;
+  color: white;
+  color-scheme: dark;
+}
+.exports > div {
+  margin: 0;
+}
+.exports small,
+.detailTags {
+  color: #b6c4ce;
+}
+.exports a,
+.exports button,
+.trailer button {
+  color: #73e3c4;
+  font-size: 13px;
+}
+.trailer iframe {
+  margin-top: 12px;
+  aspect-ratio: 16/9;
+  width: 100%;
+  border-radius: 10px;
+}
+.chartDetail {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dayHighlight {
+    transition: transform 0.25s cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  .chart .dayRows .broadcast:before,
+  .chart .showCard .broadcast:before {
+    animation: signal 1.2s ease-out;
+  }
+  .chart.dayDrawer {
+    animation: enterDay 0.38s cubic-bezier(0.2, 0.87, 0.3, 1.06) both;
+  }
+  .planner aside .dayRows {
+    animation: settle 0.32s cubic-bezier(0.2, 0.86, 0.28, 1.14);
+  }
+  @keyframes signal {
+    0% {
+      box-shadow: 0 0 0 0 currentColor;
+    }
+    100% {
+      box-shadow: 0 0 0 9px transparent;
+    }
+  }
+  @keyframes settle {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
 }
 .dayRows {
   padding: 0 15px;
@@ -1039,12 +1169,12 @@
     width: 13px;
   }
   .chart .monthGrid {
-    --gap:3px;
+    --gap: 3px;
     gap: 3px;
     padding: 6px;
   }
   .chart .monthGrid button {
-    height:60px;
+    height: 60px;
     min-height: 58px;
     font-size: 12px;
     padding: 4px 0;
@@ -1086,7 +1216,7 @@
     gap: 12px;
   }
   .chart .fields:has(select option:checked:not([value='']):not(:first-child)),
-  .chart .fields:has(.genres button[aria-pressed=true]) {
+  .chart .fields:has(.genres button[aria-pressed='true']) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1113,20 +1243,59 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   display: grid;
-  grid-template-columns:minmax(0,1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 3px;
   width: min(320px, 90vw);
   max-height: 46dvh;
   box-shadow: 0 14px 36px #0003;
 }
-.facetOptions{overflow:auto;overscroll-behavior:contain}
-.chart .genres input{cursor:text;border-radius:6px;background:var(--bg);padding:9px;width:100%}
-.chart .facetOptions h3,.facetOptions section>div{display:flex;align-items:center;font-size:13px;gap:6px;padding:4px}
-.chart .facetOptions h3{position:sticky;top:0;background:var(--paper);justify-content:space-between;padding-block:10px;color:var(--dim)}
-.facetOptions button{width:34px;height:32px;border-radius:7px;display:grid;place-items:center;background:var(--bg)}
-.facetOptions button:first-of-type{margin-left:auto}
-.facetOptions button:hover,.facetOptions button[aria-pressed=true]{color:var(--accent);background:var(--soft)}
-.facetOptions button:last-child[aria-pressed=true]{color:#ffb69c;background:#5c3129}
+.facetOptions {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.chart .genres input {
+  cursor: text;
+  border-radius: 6px;
+  background: var(--bg);
+  padding: 9px;
+  width: 100%;
+}
+.chart .facetOptions h3,
+.facetOptions section > div {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  gap: 6px;
+  padding: 4px;
+}
+.chart .facetOptions h3 {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  justify-content: space-between;
+  padding-block: 10px;
+  color: var(--dim);
+}
+.facetOptions button {
+  width: 34px;
+  height: 32px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+}
+.facetOptions button:first-of-type {
+  margin-left: auto;
+}
+.facetOptions button:hover,
+.facetOptions button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--soft);
+}
+.facetOptions button:last-child[aria-pressed='true'] {
+  color: #ffb69c;
+  background: #5c3129;
+}
 .selectedGenres button {
   display: flex;
   align-items: center;

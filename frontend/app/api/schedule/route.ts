@@ -110,7 +110,8 @@ export async function GET(request: NextRequest) {
   }
 
   if (lastError) {
-    return NextResponse.json({ error: lastError.message }, { status: 500 })
+    console.error('Schedule query failed', lastError)
+    return NextResponse.json({ error: 'Unable to load schedule' }, { status: 500 })
   }
 
   const nowMs = Date.now()

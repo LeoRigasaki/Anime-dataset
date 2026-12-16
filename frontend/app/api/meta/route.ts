@@ -13,7 +13,8 @@ export async function GET() {
     .maybeSingle()
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    console.error('Metadata query failed', error)
+    return NextResponse.json({ error: 'Unable to load metadata' }, { status: 500 })
   }
 
   return NextResponse.json({
