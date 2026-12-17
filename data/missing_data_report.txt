@@ -52,8 +52,8 @@ Year 2008: 418 anime
 Year 2009: 516 anime
 Year 2010: 516 anime
 Year 2011: 646 anime
-Year 2012: 724 anime
-Year 2013: 750 anime
+Year 2012: 723 anime
+Year 2013: 751 anime
 Year 2014: 876 anime
 Year 2015: 871 anime
 Year 2016: 1030 anime
@@ -87,6 +87,6 @@ Year 1983: Only 99 anime (possibly incomplete)
 
 Current Data File:
 ----------------
-Filename: anime_seasonal_20261216.csv
-File date: 20261216
-File size: 13191053 bytes
+Filename: anime_seasonal_20261217.csv
+File date: 20261217
+File size: 13190993 bytes
