@@ -87,6 +87,6 @@ Year 1983: Only 99 anime (possibly incomplete)
 
 Current Data File:
 ----------------
-Filename: anime_seasonal_20261222.csv
-File date: 20261222
-File size: 13199595 bytes
+Filename: anime_seasonal_20261223.csv
+File date: 20261223
+File size: 13199620 bytes
