@@ -162,7 +162,8 @@ export default function AnimeSchedule() {
           signal: ctrl.signal,
         })
         if (!res.ok) throw Error()
-        const snapshot = await res.json()
+        const snapshot: Snapshot = await res.json()
+        if (!archive && (!snapshot.times?.length || !snapshot.titles?.length)) throw Error()
         if (!ctrl.signal.aborted) {
           setData(snapshot)
           setLoaded(archive)
