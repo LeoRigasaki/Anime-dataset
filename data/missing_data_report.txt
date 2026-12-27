@@ -2,7 +2,7 @@ Anime Data Coverage Report
 ========================
 
 Overall Statistics:
-Total anime entries: 22787
+Total anime entries: 22810
 Date range: 1966-07-01 to 2026-12-31
 
 Anime Count by Year:
@@ -59,14 +59,14 @@ Year 2015: 873 anime
 Year 2016: 1034 anime
 Year 2017: 1066 anime
 Year 2018: 1028 anime
-Year 2019: 988 anime
-Year 2020: 981 anime
-Year 2021: 1122 anime
-Year 2022: 1112 anime
-Year 2023: 1121 anime
-Year 2024: 1075 anime
-Year 2025: 1026 anime
-Year 2026: 879 anime
+Year 2019: 989 anime
+Year 2020: 982 anime
+Year 2021: 1124 anime
+Year 2022: 1116 anime
+Year 2023: 1124 anime
+Year 2024: 1080 anime
+Year 2025: 1032 anime
+Year 2026: 880 anime
 
 Missing or Zero Count Years:
 -------------------------
@@ -87,6 +87,6 @@ Year 1983: Only 99 anime (possibly incomplete)
 
 Current Data File:
 ----------------
-Filename: anime_seasonal_20261226.csv
-File date: 20261226
-File size: 13218909 bytes
+Filename: anime_seasonal_20261227.csv
+File date: 20261227
+File size: 13224882 bytes
